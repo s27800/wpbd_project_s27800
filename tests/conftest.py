@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import sys
+import uuid
 
 import pytest
 
@@ -23,6 +24,22 @@ def postgres_dsn() -> str:
         password=os.environ["POSTGRES_PASSWORD"],
         dbname=os.environ["POSTGRES_DB"],
     )
+
+
+@pytest.fixture
+def empty_database(postgres_dsn):
+    """Osobna baza na czas jednego testu, żeby testy nie zmieniały danych działającej platformy."""
+    import psycopg
+    from psycopg import sql
+    from psycopg.conninfo import make_conninfo
+
+    name = sql.Identifier(database := f"test_{uuid.uuid4().hex}")
+    with psycopg.connect(postgres_dsn, autocommit=True, connect_timeout=5) as admin:
+        admin.execute(sql.SQL("CREATE DATABASE {}").format(name))
+        try:
+            yield make_conninfo(postgres_dsn, dbname=database)
+        finally:
+            admin.execute(sql.SQL("DROP DATABASE {} WITH (FORCE)").format(name))
 
 
 @pytest.fixture(scope="session")
