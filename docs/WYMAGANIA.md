@@ -32,7 +32,7 @@ System biznesowy (Python) -> PostgreSQL -> Debezium -> Kafka (1 węzeł) -> Spar
 
 Zagadnienia: skrypt symulujący proces biznesowy, odczyt CSV, dynamiczne tworzenie tabel, zapis do PostgreSQL.
 
-- [ ] Skrypt Python czyta trzy pliki CSV.
+- [x] Skrypt Python czyta trzy pliki CSV.
 - [ ] Skrypt dynamicznie tworzy tabele w PostgreSQL (struktura wynika z plików, a nie z ręcznie napisanego DDL).
 - [ ] Skrypt wstawia dane do PostgreSQL.
 - [x] PostgreSQL jest w `docker-compose.yml`.
