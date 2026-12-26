@@ -39,7 +39,9 @@ def run_tests(interpreter: str, target: Path, integration: bool) -> tuple[str, i
     # PYTHONUTF8=0: na Windowsie test wykryje plik otwarty bez encoding="utf-8".
     env = {**os.environ, "PYTHONUTF8": "0", "PYTHONIOENCODING": "utf-8"}
     marker = "integration" if integration else "not integration"
-    p = subprocess.run([interpreter, "-m", "pytest", "-q", "--no-header", "--color=no", "--tb=short",
+    # Testy integracyjne potrzebują haseł i portów z .env, a uv przekazuje je bez wypisywania.
+    launcher = ["uv", "run", "--no-sync", "--env-file", ".env", "python"] if integration else [interpreter]
+    p = subprocess.run([*launcher, "-m", "pytest", "-q", "--no-header", "--color=no", "--tb=short",
                         "-p", "no:cacheprovider", "-m", marker, str(target)],
                        cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
     return target.stem, p.returncode, (p.stdout + p.stderr).strip()
@@ -79,6 +81,9 @@ def main() -> int:
         targets = [d for d in [ROOT / f"tests/zad{args.task}"] if d.is_dir()]
     else:
         targets = sorted([*(ROOT / "tests").glob("zad[1-6]"), *(ROOT / "tests").glob("test_*.py")])
+    if args.integration and not (ROOT / ".env").is_file():
+        print("Testy integracyjne wymagają pliku .env. Utwórz go: cp .env.example .env")
+        return 1
     # Testy integracyjne dzielą kontenery i dane, więc idą po kolei.
     with ThreadPoolExecutor(max_workers=1 if args.integration else 3) as pool:
         results = [r for r in pool.map(lambda t: run_tests(interpreter, t, args.integration), targets)

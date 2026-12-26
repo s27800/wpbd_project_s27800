@@ -20,7 +20,7 @@ Pełne wymagania: [WYMAGANIA.md](WYMAGANIA.md). Konfiguracja usług: [NOTATKI_TE
 Branch: `feat/zad1-symulator`
 
 - [x] 1.1 Trzy pliki CSV ze spójnymi danymi: klienci, części, zamówienia
-- [ ] 1.2 `docker-compose.yml` z PostgreSQL: wolumen, sieć, healthcheck, replikacja logiczna
+- [x] 1.2 `docker-compose.yml` z PostgreSQL: wolumen, sieć, healthcheck, replikacja logiczna
 - [ ] 1.3 Tworzenie tabel na podstawie CSV: typy kolumn, klucze główne i obce
 - [ ] 1.4 Import danych, który można bezpiecznie powtórzyć
 - [ ] 1.5 Symulacja sprzedaży: nowe zamówienia, zmiany statusów, cen i stanów, usunięcia

@@ -12,6 +12,20 @@ os.environ["PYSPARK_PYTHON"] = os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executa
 
 
 @pytest.fixture(scope="session")
+def postgres_dsn() -> str:
+    """Połączenie z bazą z hosta. Zmienne z .env przekazuje scripts/testy.py --integracja."""
+    from psycopg.conninfo import make_conninfo
+
+    return make_conninfo(
+        host="127.0.0.1",
+        port=os.environ["POSTGRES_PORT"],
+        user=os.environ["POSTGRES_USER"],
+        password=os.environ["POSTGRES_PASSWORD"],
+        dbname=os.environ["POSTGRES_DB"],
+    )
+
+
+@pytest.fixture(scope="session")
 def spark():
     """Lokalny Spark do testowania transformacji. Bez Kafki, MinIO i zapisu plików."""
     from pyspark.sql import SparkSession

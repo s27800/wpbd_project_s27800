@@ -1,0 +1,40 @@
+name: mini-data-platform
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?brak w .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?brak w .env}
+      POSTGRES_DB: ${POSTGRES_DB:?brak w .env}
+    # Replikacja logiczna, z której korzysta Debezium.
+    command:
+      - postgres
+      - -c
+      - wal_level=logical
+      - -c
+      - max_wal_senders=10
+      - -c
+      - max_replication_slots=10
+    ports:
+      # Tylko dla tego komputera: baza nie jest widoczna w sieci lokalnej.
+      - "127.0.0.1:${POSTGRES_PORT:?brak w .env}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - platform
+    mem_limit: 512m
+    healthcheck:
+      # Przez TCP, bo tymczasowy serwer z pierwszego startu odpowiada tylko na gnieździe uniksowym.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  postgres_data:
+
+networks:
+  platform:

@@ -6,7 +6,7 @@ Projekt z przedmiotu WPBD (s27800). Platforma danych w kontenerach Docker dla fi
 symulator (Python) -> PostgreSQL -> Debezium -> Kafka + Schema Registry (AVRO) -> Spark -> MinIO (Delta)
 ```
 
-**Stan:** przygotowana struktura i środowisko. Usługi powstają w kolejnych zadaniach, więc `docker-compose.yml` jeszcze nie istnieje.
+**Stan:** działa baza PostgreSQL. Pozostałe usługi powstają w kolejnych zadaniach.
 
 ## Wymagania
 
@@ -23,6 +23,20 @@ py -3 scripts/testy.py
 ```
 
 Poza Windowsem zamiast `py -3` użyj `uv run python`.
+
+## Uruchomienie
+
+```bash
+docker compose up -d --wait              # start i oczekiwanie na gotowość
+py -3 scripts/testy.py --integracja      # testy na działających usługach
+docker compose down                      # zatrzymanie, dane zostają na wolumenie
+```
+
+| Usługa | Adres na tym komputerze | Dane logowania |
+|---|---|---|
+| PostgreSQL | `127.0.0.1:5434` (`POSTGRES_PORT`) | z pliku `.env` |
+
+Nazwa użytkownika, hasło i nazwa bazy są zapisywane przy pierwszym starcie. Późniejsza zmiana w `.env` nie zmieni ich w istniejącej bazie.
 
 ## Foldery
 

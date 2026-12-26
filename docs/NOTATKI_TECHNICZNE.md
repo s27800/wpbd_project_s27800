@@ -2,12 +2,12 @@
 
 Konfiguracja usług i najważniejsze pojęcia, uporządkowane według zadań. Powody części ustawień opisuje sekcja „Pułapki” w [WYMAGANIA.md](WYMAGANIA.md).
 
-Konfiguracja **nie była jeszcze uruchamiana**. To punkt wyjścia do planów zadań, a nie gotowe rozwiązanie.
+Sprawdzona jest dotąd tylko część o PostgreSQL. Pozostałe ustawienia **nie były jeszcze uruchamiane** i są punktem wyjścia do planów zadań.
 
 ## PostgreSQL z replikacją logiczną (zadania 1 i 2)
 
 - Parametry serwera: `wal_level=logical`, `max_wal_senders=10`, `max_replication_slots=10`, podane w `command` kontenera.
-- Healthcheck: `pg_isready -U <użytkownik> -d <baza>`.
+- Healthcheck: `pg_isready -h 127.0.0.1 -U <użytkownik> -d <baza>`. Przy pierwszym starcie obraz uruchamia na chwilę tymczasowy serwer dostępny tylko przez gniazdo uniksowe. Bez `-h` healthcheck uznałby go za gotową bazę.
 - Dane: `/var/lib/postgresql/data` na wolumenie.
 - Przydatne w tabelach: `created_at` i `updated_at` typu `TIMESTAMPTZ`; `updated_at` może aktualizować wyzwalacz `BEFORE UPDATE`.
 - Każda tabela potrzebuje klucza głównego. Debezium robi z niego klucz wiadomości, a przy usunięciu domyślnie przekazuje w `before` tylko ten klucz. Pełny poprzedni wiersz daje `ALTER TABLE ... REPLICA IDENTITY FULL`.
