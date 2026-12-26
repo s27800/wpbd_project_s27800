@@ -30,7 +30,7 @@ Ustawienia konektora PostgreSQL:
 |---|---|---|
 | `connector.class` | `io.debezium.connector.postgresql.PostgresConnector` | |
 | `tasks.max` | `1` | |
-| `database.hostname`, `.port`, `.user`, `.password`, `.dbname` | dane kontenera PostgreSQL | port wewnętrzny 5432, nie 5433 |
+| `database.hostname`, `.port`, `.user`, `.password`, `.dbname` | dane kontenera PostgreSQL | port wewnętrzny 5432, nie 5434 |
 | `topic.prefix` | np. `pg` | temat ma nazwę `<prefix>.<schemat>.<tabela>` |
 | `schema.include.list`, `table.include.list` | schemat i trzy tabele | ogranicza przechwytywanie |
 | `publication.autocreate.mode` | `filtered` | publikacja tylko dla wybranych tabel |
