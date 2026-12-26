@@ -24,7 +24,7 @@ Branch: `feat/zad1-symulator`
 - [x] 1.3 Tworzenie tabel na podstawie CSV: typy kolumn, klucze główne i obce
 - [x] 1.4 Import danych, który można bezpiecznie powtórzyć
 - [x] 1.5 Symulacja sprzedaży: nowe zamówienia, zmiany statusów, cen i stanów, usunięcia
-- [ ] 1.6 Symulator jako kontener, który czeka na gotową bazę
+- [x] 1.6 Symulator jako kontener, który czeka na gotową bazę
 
 **Gotowe, gdy:** po `docker compose up` w bazie są trzy wypełnione tabele, a zamówień przybywa. Ponowny start nie powiela danych z CSV.
 
