@@ -1,0 +1,73 @@
+name: mini-data-platform
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?brak w .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?brak w .env}
+      POSTGRES_DB: ${POSTGRES_DB:?brak w .env}
+    # Replikacja logiczna, z której korzysta Debezium.
+    command:
+      - postgres
+      - -c
+      - wal_level=logical
+      - -c
+      - max_wal_senders=10
+      - -c
+      - max_replication_slots=10
+    ports:
+      # Tylko dla tego komputera: baza nie jest widoczna w sieci lokalnej.
+      - "127.0.0.1:${POSTGRES_PORT:?brak w .env}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - platform
+    mem_limit: 512m
+    healthcheck:
+      # Przez TCP, bo tymczasowy serwer z pierwszego startu odpowiada tylko na gnieździe uniksowym.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  simulator:
+    build:
+      context: .
+      dockerfile: simulator/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      # Port wewnątrz sieci Dockera. POSTGRES_PORT z .env dotyczy tylko tego komputera.
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: ${POSTGRES_USER:?brak w .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?brak w .env}
+      POSTGRES_DB: ${POSTGRES_DB:?brak w .env}
+      SIMULATION_INTERVAL_SECONDS: ${SIMULATION_INTERVAL_SECONDS:-2}
+    networks:
+      - platform
+    mem_limit: 128m
+    logging:
+      # Symulator pisze wiersz na zdarzenie, a Docker domyślnie nie ogranicza rozmiaru logów.
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    healthcheck:
+      # Sprawdza, czy niedawno udało się zdarzenie, a nie tylko czy proces istnieje.
+      test: ["CMD-SHELL", "[ \"$$(date +%s)\" -lt \"$$(cat /tmp/healthy_until)\" ]"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  postgres_data:
+
+networks:
+  platform:

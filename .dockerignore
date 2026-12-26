@@ -1,0 +1,7 @@
+# Do budowania obrazów trafia tylko to, co wymienione niżej. Dzięki temu .env nigdy nie znajdzie się w obrazie.
+*
+!pyproject.toml
+!uv.lock
+!data
+!simulator
+**/__pycache__

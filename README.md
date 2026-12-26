@@ -6,7 +6,7 @@ Projekt z przedmiotu WPBD (s27800). Platforma danych w kontenerach Docker dla fi
 symulator (Python) -> PostgreSQL -> Debezium -> Kafka + Schema Registry (AVRO) -> Spark -> MinIO (Delta)
 ```
 
-**Stan:** przygotowana struktura i środowisko. Usługi powstają w kolejnych zadaniach, więc `docker-compose.yml` jeszcze nie istnieje.
+**Stan:** działa baza PostgreSQL i symulator, który na bieżąco tworzy i zmienia zamówienia. Pozostałe usługi powstają w kolejnych zadaniach.
 
 ## Wymagania
 
@@ -23,6 +23,27 @@ py -3 scripts/testy.py
 ```
 
 Poza Windowsem zamiast `py -3` użyj `uv run python`.
+
+## Uruchomienie
+
+```bash
+docker compose up -d --build --wait      # budowa obrazów, start i oczekiwanie na gotowość
+docker compose logs -f simulator         # zdarzenia na żywo, Ctrl+C kończy podgląd
+py -3 scripts/testy.py --integracja      # testy na działających usługach
+docker compose down                      # zatrzymanie, dane zostają na wolumenie
+```
+
+| Usługa | Adres na tym komputerze | Dane logowania |
+|---|---|---|
+| PostgreSQL | `127.0.0.1:5434` (`POSTGRES_PORT`) | z pliku `.env` |
+
+Nazwa użytkownika, hasło i nazwa bazy są zapisywane przy pierwszym starcie. Późniejsza zmiana w `.env` nie zmieni ich w istniejącej bazie.
+
+### Symulator
+
+Przy pierwszym starcie tworzy tabele na podstawie plików z `data/` i wczytuje dane. Potem co 2 sekundy wykonuje jedno zdarzenie: nowe zamówienie, zmianę statusu, anulowanie, zmianę ceny, dostawę albo usunięcie anulowanego zamówienia. Tempo zmienia `SIMULATION_INTERVAL_SECONDS` w `.env`; po zmianie uruchom ponownie `docker compose up -d`.
+
+Po restarcie kontynuuje od bieżącego stanu bazy, więc późniejsze zmiany w plikach CSV nie trafią do istniejących tabel. Gdy baza przestaje odpowiadać, ponawia połączenie, a gdy operacja utknie na minutę, kończy pracę i Docker uruchamia go od nowa. Stan `unhealthy` w `docker compose ps` oznacza, że od dłuższego czasu nie udało się żadne zdarzenie.
 
 ## Foldery
 

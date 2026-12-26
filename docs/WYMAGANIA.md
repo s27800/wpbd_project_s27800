@@ -32,17 +32,17 @@ System biznesowy (Python) -> PostgreSQL -> Debezium -> Kafka (1 węzeł) -> Spar
 
 Zagadnienia: skrypt symulujący proces biznesowy, odczyt CSV, dynamiczne tworzenie tabel, zapis do PostgreSQL.
 
-- [ ] Skrypt Python czyta trzy pliki CSV.
-- [ ] Skrypt dynamicznie tworzy tabele w PostgreSQL (struktura wynika z plików, a nie z ręcznie napisanego DDL).
-- [ ] Skrypt wstawia dane do PostgreSQL.
-- [ ] PostgreSQL jest w `docker-compose.yml`.
+- [x] Skrypt Python czyta trzy pliki CSV.
+- [x] Skrypt dynamicznie tworzy tabele w PostgreSQL (struktura wynika z plików, a nie z ręcznie napisanego DDL).
+- [x] Skrypt wstawia dane do PostgreSQL.
+- [x] PostgreSQL jest w `docker-compose.yml`.
 
 ### Zadanie 2: Debezium
 
 Zagadnienia: śledzenie zmian w PostgreSQL przez Debezium, Debezium jako konektor Kafki, serializacja AVRO lub JSON.
 
 - [ ] Usługa Debezium (Kafka Connect) jest w `docker-compose.yml`.
-- [ ] PostgreSQL ma włączoną replikację logiczną (`wal_level=logical`).
+- [x] PostgreSQL ma włączoną replikację logiczną (`wal_level=logical`).
 - [ ] Wiadomości są w formacie AVRO lub JSON.
 - [ ] Sprawdzono, że zmiany w PostgreSQL trafiają do Kafki.
 
