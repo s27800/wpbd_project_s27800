@@ -13,7 +13,7 @@ Pełne wymagania: [WYMAGANIA.md](WYMAGANIA.md). Konfiguracja usług: [NOTATKI_TE
 - [x] 0.3 Naprawa hooka strażnika i jego testów
 - [x] 0.4 Ustalenia dotyczące sposobu pracy (sekcja 7 w `WYMAGANIA.md`)
 - [x] 0.5 Commit struktury i pierwszy push na GitHub
-- [ ] 0.6 Plik `.env` z `.env.example` i uruchomiony Docker Desktop
+- [x] 0.6 Plik `.env` z `.env.example` i uruchomiony Docker Desktop
 
 ## 1. Symulacja procesu biznesowego
 
