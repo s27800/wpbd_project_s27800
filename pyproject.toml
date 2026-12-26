@@ -1,0 +1,26 @@
+[project]
+name = "mini-data-platform"
+version = "0.1.0"
+description = "Mini Data Platform: hurtownia części samochodowych (projekt WPBD)"
+readme = "README.md"
+# 3.11, nie nowszy: na Windowsie Spark 3.5 z Pythonem 3.12 kończy się błędem "Python worker exited unexpectedly".
+requires-python = ">=3.11,<3.12"
+dependencies = []
+
+# Jedna grupa na kontener. Dockerfile instaluje tylko swoją: uv sync --frozen --only-group simulator
+[dependency-groups]
+simulator = ["psycopg[binary]>=3.2,<4"]
+consumer = ["confluent-kafka[avro,schemaregistry]>=2.11,<3"]
+# Muszą zgadzać się z obrazem Sparka i jarami (tabela „Wersje” w CLAUDE.md).
+spark = ["delta-spark==3.3.2", "pyspark==3.5.7"]
+dev = ["pytest>=8.3", "ruff==0.17.8"]
+
+[tool.uv]
+package = false
+default-groups = "all"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--import-mode=importlib --strict-markers"
+markers = ["integration: wymaga działających kontenerów (docker compose up)"]

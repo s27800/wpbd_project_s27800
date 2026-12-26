@@ -1,0 +1,12 @@
+target-version = "py311"
+line-length = 120
+
+# Kod Sparka działa w kontenerze na Pythonie 3.10.
+[per-file-target-version]
+"spark/**/*.py" = "py310"
+
+[lint]
+preview = true
+explicit-preview-rules = true
+# PLW1514: open()/read_text() bez encoding psuje polskie znaki na Windowsie.
+select = ["E4", "E7", "E9", "F", "B", "UP", "PLW1514"]

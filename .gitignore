@@ -1,0 +1,32 @@
+# Sekrety (szablon .env.example zostaje w repo)
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Spark uruchamiany lokalnie
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Edytor: wspólne są tylko ustawienia projektu
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+
+# Claude Code: ustawienia lokalne i tymczasowe worktree agentów
+.claude/settings.local.json
+.claude/worktrees/
+
+# System
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
