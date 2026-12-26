@@ -14,4 +14,5 @@ paths:
 - Nie połykaj wyjątków. Komunikaty po polsku, z nazwą pliku, tabeli lub usługi.
 - API bibliotek sprawdzaj w wersji zainstalowanej w `.venv`, nie z pamięci.
 - Funkcje bez połączeń z usługami trzymaj osobno, żeby dało się je testować bez Dockera.
+- Pliki testów integracyjnych działają równolegle. Test zakłada własną bazę, temat lub bucket o losowej nazwie i sprząta po sobie, a dane platformy tylko czyta. Restarty usług sprawdzaj ręcznie, poza pytest.
 - Komentarz pisz tylko tam, gdzie kod nie tłumaczy powodu.

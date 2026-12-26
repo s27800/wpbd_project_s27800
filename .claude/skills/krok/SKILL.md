@@ -13,6 +13,7 @@ Zrealizuj krok $krok zadania $zad.
 4. **Sprawdzenie.**
    - `py -3 scripts/testy.py` i `py -3 scripts/testy.py --lint`
    - gdy krok zmienia kontenery lub przepływ danych: `/uruchom-platforme` i `py -3 scripts/testy.py --integracja --zad $zad`
+   - gdy krok ma nieoczywistą logikę: zepsuj ją celowo w kopii poza repo, w kilku miejscach, i sprawdź, czy testy to wykrywają. Lukę uzupełnij testem.
 5. **Recenzja,** jeśli plan ją przewiduje. Potwierdzone błędy popraw i powtórz testy.
 6. **Wymagania i dokumentacja.** Oznacz `[x]` przy punktach, których działanie potwierdzono. Zaktualizuj `README.md`, jeśli zmienił się sposób uruchomienia.
-7. **Oddanie.** Napisz raport według sekcji „Raport po wykonaniu planu” w `CLAUDE.md`. Dodaj 2-4 pojęcia, które ten krok ilustruje (np. replikacja logiczna, offset, checkpoint), z odniesieniem do kodu, bo użytkownik musi umieć obronić projekt. Zakończ pytaniem o akceptację. Nie commituj bez niej.
+7. **Oddanie.** Napisz raport według sekcji „Raport po wykonaniu planu” w `CLAUDE.md`. Dodaj 2-4 pojęcia, które ten krok ilustruje (np. replikacja logiczna, offset, checkpoint), z odniesieniem do kodu, bo użytkownik musi umieć obronić projekt. Zakończ pytaniem o akceptację i commit z podaną nazwą. Bez niej nie commituj i nie odhaczaj kroku w `docs/PLAN.md`.

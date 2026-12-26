@@ -36,7 +36,8 @@ def check_file(file_path: Path) -> str | None:
     if file_path.name.startswith("docker-compose") and file_path.suffix in {".yml", ".yaml"}:
         if shutil.which("docker") is None:
             return "Kontrola pominięta: nie znaleziono docker w PATH."
-        return run_command("docker", "compose", "-f", str(file_path), "config", "--quiet")
+        # Szablon zamiast .env: nie wymaga pliku użytkownika i wykrywa zmienną, której w szablonie brakuje.
+        return run_command("docker", "compose", "--env-file", ".env.example", "-f", str(file_path), "config", "--quiet")
     return None
 
 

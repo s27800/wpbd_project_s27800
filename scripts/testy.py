@@ -3,7 +3,7 @@
     py -3 scripts/testy.py                testy jednostkowe, grupy równolegle, bez Dockera
     py -3 scripts/testy.py --zad 4        testy jednostkowe jednego zadania
     py -3 scripts/testy.py --integracja   testy wymagające działających kontenerów (także z --zad)
-    py -3 scripts/testy.py --lint         Ruff
+    py -3 scripts/testy.py --lint         Ruff i poprawność docker-compose.yml
     py -3 scripts/testy.py --stan         spełnione wymagania według docs/WYMAGANIA.md i statusy planów
 
 W worktree skrypt używa .venv głównego katalogu, ale testuje kod z worktree.
@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -44,7 +45,19 @@ def run_tests(interpreter: str, target: Path, integration: bool) -> tuple[str, i
     p = subprocess.run([*launcher, "-m", "pytest", "-q", "--no-header", "--color=no", "--tb=short",
                         "-p", "no:cacheprovider", "-m", marker, str(target)],
                        cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    return target.stem, p.returncode, (p.stdout + p.stderr).strip()
+    name = target.relative_to(ROOT / "tests").with_suffix("").as_posix()
+    return name, p.returncode, (p.stdout + p.stderr).strip()
+
+
+def lint(interpreter: str) -> int:
+    ruff = subprocess.run([interpreter, "-m", "ruff", "check", "."], cwd=ROOT).returncode
+    if shutil.which("docker") is None:
+        print("Kontrola docker-compose.yml pominięta: nie znaleziono docker w PATH.")
+        return ruff
+    # Z szablonem zamiast .env: działa w świeżym klonie i w CI, a przy okazji wykrywa zmienną spoza szablonu.
+    compose = subprocess.run(["docker", "compose", "--env-file", ".env.example", "config", "--quiet"], cwd=ROOT).returncode
+    print(f"docker-compose.yml: {'FAIL' if compose else 'PASS'}")
+    return int(bool(ruff or compose))
 
 
 def print_status() -> int:
@@ -75,7 +88,7 @@ def main() -> int:
         return print_status()
     interpreter = find_python()
     if args.lint:
-        return subprocess.run([interpreter, "-m", "ruff", "check", "."], cwd=ROOT).returncode
+        return lint(interpreter)
 
     if args.task:
         targets = [d for d in [ROOT / f"tests/zad{args.task}"] if d.is_dir()]
@@ -84,8 +97,11 @@ def main() -> int:
     if args.integration and not (ROOT / ".env").is_file():
         print("Testy integracyjne wymagają pliku .env. Utwórz go: cp .env.example .env")
         return 1
-    # Testy integracyjne dzielą kontenery i dane, więc idą po kolei.
-    with ThreadPoolExecutor(max_workers=1 if args.integration else 3) as pool:
+    if args.integration:
+        # Osobne pliki mogą działać jednocześnie, bo testy nie zmieniają danych ani kontenerów platformy.
+        targets = sorted(file for t in targets for file in (t.glob("test_*.py") if t.is_dir() else [t]))
+    # Testy integracyjne głównie czekają na usługi, a jednostkowe obciążają procesor lokalnym Sparkiem.
+    with ThreadPoolExecutor(max_workers=6 if args.integration else 3) as pool:
         results = [r for r in pool.map(lambda t: run_tests(interpreter, t, args.integration), targets)
                    if r[1] != NO_TESTS_COLLECTED]
     if not results:

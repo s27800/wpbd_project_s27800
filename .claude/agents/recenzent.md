@@ -21,4 +21,4 @@ Szukaj przede wszystkim:
 - nazw w kodzie innych niż angielskie oraz komentarzy i dokumentacji innych niż polskie,
 - punktów oznaczonych `[x]`, których nic nie potwierdza.
 
-Zgłaszaj tylko problemy, które potrafisz uzasadnić. Każdy opisz jako: `plik:wiersz`, co jest nie tak, sytuacja prowadząca do złego wyniku, propozycja poprawki. Zacznij od najpoważniejszych i oddziel błędy od sugestii. Jeśli nie ma problemów, napisz to i wymień, co sprawdziłeś.
+Zgłaszaj tylko problemy, które potrafisz uzasadnić. Każdy opisz jako: `plik:wiersz`, co jest nie tak, sytuacja prowadząca do złego wyniku, pewność (sprawdzone uruchomieniem albo tylko z lektury), propozycja poprawki. Zacznij od najpoważniejszych i oddziel błędy od sugestii. Jeśli nie ma problemów, napisz to i wymień, co sprawdziłeś.

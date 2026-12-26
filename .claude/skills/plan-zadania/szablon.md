@@ -9,8 +9,17 @@ Branch: `feat/zadN-<nazwa>`
 
 ## Kroki
 
-| Krok | Pliki | Zależy od | Podejście (komponenty, decyzje) | Spełnia wymaganie | Ryzyko |
-|---|---|---|---|---|---|
+| Krok | Pliki | Zależy od | Efekt | Spełnia wymaganie |
+|---|---|---|---|---|
+
+## Podejście
+
+<Podsekcja na krok: komponenty, konfiguracja i założenia przyjęte bez pytania, z powodem.>
+
+## Ryzyka
+
+| Ryzyko | Zabezpieczenie |
+|---|---|
 
 ## Agenci
 
@@ -25,4 +34,4 @@ Branch: `feat/zadN-<nazwa>`
 
 ## Decyzje dla użytkownika
 
-<Pytania z rekomendacją. Po odpowiedzi wpisz decyzję.>
+<Tylko pytania, których odpowiedź zmienia plan, z rekomendacją. Po odpowiedzi wpisz decyzję i datę.>
