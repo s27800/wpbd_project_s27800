@@ -51,7 +51,7 @@ py -3 scripts/testy.py --stan           # spełnione wymagania i statusy planów
 py -3 scripts/testy.py --zad 1          # testy jednostkowe zadania
 py -3 scripts/testy.py                  # wszystkie testy jednostkowe, równolegle
 py -3 scripts/testy.py --integracja     # testy na działających kontenerach
-py -3 scripts/testy.py --lint           # Ruff
+py -3 scripts/testy.py --lint           # Ruff i poprawność docker-compose.yml
 uv run pytest .claude/hooks             # testy hooków, po każdej zmianie w .claude/hooks
 docker compose up -d --build            # cała platforma
 ```
