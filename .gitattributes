@@ -1,0 +1,2 @@
+# LF w każdym systemie: skrypty z CRLF nie działają w kontenerach Linuksa.
+* text=auto eol=lf
