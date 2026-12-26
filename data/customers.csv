@@ -1,0 +1,51 @@
+customer_id,name,customer_type,email,city
+1,Bożena Dąbrowska,individual,bozena.dabrowska@example.com,Warszawa
+2,Auto Serwis Pod Dębem,workshop,auto.serwis.pod.debem@example.com,Gdańsk
+3,Szybki Serwis Ósemka,workshop,szybki.serwis.osemka@example.com,Białystok
+4,Paweł Wróbel,individual,pawel.wrobel@example.com,Poznań
+5,Łukasz Pawłowski,individual,lukasz.pawlowski@example.com,Częstochowa
+6,Adam Dąbrowski,individual,adam.dabrowski@example.com,Wrocław
+7,Krzysztof Górski,individual,krzysztof.gorski@example.com,Zielona Góra
+8,Tomasz Zając,individual,tomasz.zajac@example.com,Zielona Góra
+9,Agnieszka Zielińska,individual,agnieszka.zielinska@example.com,Rzeszów
+10,Grażyna Szczepańska,individual,grazyna.szczepanska@example.com,Szczecin
+11,Moto Naprawa Śródmieście,workshop,moto.naprawa.srodmiescie@example.com,Lublin
+12,Anna Kowalska,individual,anna.kowalska@example.com,Kraków
+13,Sławomir Zieliński,individual,slawomir.zielinski@example.com,Bydgoszcz
+14,Błażej Żak,individual,blazej.zak@example.com,Kraków
+15,Moto Spec Górna,workshop,moto.spec.gorna@example.com,Kielce
+16,Serwis Na Zakręcie,workshop,serwis.na.zakrecie@example.com,Toruń
+17,Jędrzej Sikorski,individual,jedrzej.sikorski@example.com,Zielona Góra
+18,Marek Kowalski,individual,marek.kowalski@example.com,Kraków
+19,Mikołaj Wiśniewski,individual,mikolaj.wisniewski@example.com,Częstochowa
+20,Róża Sikorska,individual,roza.sikorska@example.com,Gdańsk
+21,Auto Centrum Jaźwiec,workshop,auto.centrum.jazwiec@example.com,Częstochowa
+22,Mechanika Łuczak,workshop,mechanika.luczak@example.com,Zielona Góra
+23,Elżbieta Górska,individual,elzbieta.gorska@example.com,Rzeszów
+24,Świętosława Jabłońska,individual,swietoslawa.jablonska@example.com,Poznań
+25,Stanisław Gołąb,individual,stanislaw.golab@example.com,Gdańsk
+26,Warsztat Żółty Klucz,workshop,warsztat.zolty.klucz@example.com,Kielce
+27,Joanna Gołąb,individual,joanna.golab@example.com,Warszawa
+28,Mechanika Pojazdowa Źródło,workshop,mechanika.pojazdowa.zrodlo@example.com,Radom
+29,Julia Żak,individual,julia.zak@example.com,Lublin
+30,Moto Punkt Kępa,workshop,moto.punkt.kepa@example.com,Kielce
+31,Auto Naprawa Bąk,workshop,auto.naprawa.bak@example.com,Bydgoszcz
+32,Piotr Król,individual,piotr.krol@example.com,Łódź
+33,Michał Jabłoński,individual,michal.jablonski@example.com,Zielona Góra
+34,Łucja Król,individual,lucja.krol@example.com,Kielce
+35,Garaż Północ,workshop,garaz.polnoc@example.com,Łódź
+36,Warsztat Złota Rączka,workshop,warsztat.zlota.raczka@example.com,Łódź
+37,Warsztat Ćwik,workshop,warsztat.cwik@example.com,Rzeszów
+38,Małgorzata Wiśniewska,individual,malgorzata.wisniewska@example.com,Kielce
+39,Grzegorz Krawczyk,individual,grzegorz.krawczyk@example.com,Gdańsk
+40,Serwis Cztery Koła,workshop,serwis.cztery.kola@example.com,Kraków
+41,Auto Klinika Zachód,workshop,auto.klinika.zachod@example.com,Łódź
+42,Żaneta Pawłowska,individual,zaneta.pawlowska@example.com,Poznań
+43,Kinga Zając,individual,kinga.zajac@example.com,Białystok
+44,Diagnostyka Świerk,workshop,diagnostyka.swierk@example.com,Kielce
+45,Hanna Krawczyk,individual,hanna.krawczyk@example.com,Poznań
+46,Rafał Szczepański,individual,rafal.szczepanski@example.com,Gdańsk
+47,Serwis Równe Koła,workshop,serwis.rowne.kola@example.com,Wrocław
+48,Warsztat u Wójcika,workshop,warsztat.u.wojcika@example.com,Radom
+49,Auto Port Ławica,workshop,auto.port.lawica@example.com,Kraków
+50,Zofia Wróbel,individual,zofia.wrobel@example.com,Poznań
