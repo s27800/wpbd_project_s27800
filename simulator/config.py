@@ -10,6 +10,17 @@ from pathlib import Path
 from psycopg.conninfo import make_conninfo
 
 
+# Bez limitów cudza blokada wiersza lub zerwana sieć zatrzymałaby symulator bez żadnego błędu.
+TIMEOUTS = {
+    "connect_timeout": 5,
+    "options": "-c lock_timeout=5s -c statement_timeout=30s",
+    "keepalives_idle": 10,
+    "keepalives_interval": 5,
+    "keepalives_count": 3,
+    "tcp_user_timeout": 25_000,  # milisekundy
+}
+
+
 class ConfigError(ValueError):
     """Brakująca lub błędna zmienna środowiskowa."""
 
@@ -43,6 +54,7 @@ def load_config(env: Mapping[str, str]) -> Config:
             password=required(env, "POSTGRES_PASSWORD"),
             dbname=required(env, "POSTGRES_DB"),
             application_name="simulator",
+            **TIMEOUTS,
         ),
         interval_seconds=interval,
     )

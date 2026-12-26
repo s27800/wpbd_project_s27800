@@ -43,7 +43,7 @@ Nazwa użytkownika, hasło i nazwa bazy są zapisywane przy pierwszym starcie. P
 
 Przy pierwszym starcie tworzy tabele na podstawie plików z `data/` i wczytuje dane. Potem co 2 sekundy wykonuje jedno zdarzenie: nowe zamówienie, zmianę statusu, anulowanie, zmianę ceny, dostawę albo usunięcie anulowanego zamówienia. Tempo zmienia `SIMULATION_INTERVAL_SECONDS` w `.env`; po zmianie uruchom ponownie `docker compose up -d`.
 
-Po restarcie kontynuuje od bieżącego stanu bazy, więc późniejsze zmiany w plikach CSV nie trafią do istniejących tabel. Gdy baza przestaje odpowiadać, ponawia połączenie, a stan `unhealthy` w `docker compose ps` oznacza, że od dłuższego czasu nie udało się żadne zdarzenie.
+Po restarcie kontynuuje od bieżącego stanu bazy, więc późniejsze zmiany w plikach CSV nie trafią do istniejących tabel. Gdy baza przestaje odpowiadać, ponawia połączenie, a gdy operacja utknie na minutę, kończy pracę i Docker uruchamia go od nowa. Stan `unhealthy` w `docker compose ps` oznacza, że od dłuższego czasu nie udało się żadne zdarzenie.
 
 ## Foldery
 

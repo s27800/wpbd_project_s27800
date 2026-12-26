@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import faulthandler
 import logging
 import os
 import signal
 import sys
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from random import Random
 from threading import Event
@@ -16,18 +19,32 @@ import psycopg
 from simulator.config import Config, ConfigError, load_config
 from simulator.csv_schema import CsvSchemaError, Table, read_tables
 from simulator.loader import ImportFailedError, import_tables
-from simulator.simulation import SimulationError, run_event
+from simulator.simulation import SimulationError, check_tables, run_event
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
-CONNECT_TIMEOUT_SECONDS = 5
 MAX_FAILURES = 10
 MAX_RETRY_DELAY_SECONDS = 10
+HANG_TIMEOUT_SECONDS = 60
 
 logger = logging.getLogger("simulator")
 
 
 class DatabaseUnavailableError(RuntimeError):
     """Baza nie odpowiada mimo kolejnych prób."""
+
+
+@contextmanager
+def exit_when_hung() -> Iterator[None]:
+    """Kończy proces, gdy operacja na bazie utknie, żeby Docker uruchomił go od nowa.
+
+    Limity w połączeniu tu nie wystarczą: zamrożony serwer ich nie pilnuje, a sieć nadal wygląda na sprawną.
+    Przerwaną transakcję wycofa baza.
+    """
+    faulthandler.dump_traceback_later(HANG_TIMEOUT_SECONDS, exit=True)
+    try:
+        yield
+    finally:
+        faulthandler.cancel_dump_traceback_later()
 
 
 def mark_healthy(config: Config) -> None:
@@ -41,13 +58,17 @@ def run(config: Config, tables: list[Table], rng: Random, stop: Event) -> None:
     failures = 0
     while not stop.is_set():
         try:
-            with psycopg.connect(config.dsn, autocommit=True, connect_timeout=CONNECT_TIMEOUT_SECONDS) as connection:
-                if import_tables(connection, tables):
+            with psycopg.connect(config.dsn, autocommit=True) as connection:
+                with exit_when_hung():
+                    imported = import_tables(connection, tables)
+                if imported:
                     logger.info("zaimportowano: %s", ", ".join(f"{t.name} ({len(t.rows)})" for t in tables))
                 else:
                     logger.info("tabele już istnieją, symulacja kontynuuje od bieżącego stanu bazy")
                 while not stop.is_set():
-                    logger.info(run_event(connection, rng))
+                    with exit_when_hung():
+                        description = run_event(connection, rng)
+                    logger.info(description)
                     # Dopiero udane zdarzenie kończy serię porażek. Samo połączenie nie dowodzi, że baza działa.
                     failures = 0
                     mark_healthy(config)
@@ -67,7 +88,9 @@ def main() -> int:
     for signal_number in (signal.SIGTERM, signal.SIGINT):
         signal.signal(signal_number, lambda *_: stop.set())
     try:
-        run(load_config(os.environ), read_tables(DATA_DIR), Random(), stop)
+        config, tables = load_config(os.environ), read_tables(DATA_DIR)
+        check_tables(tables)
+        run(config, tables, Random(), stop)
     except (ConfigError, CsvSchemaError, ImportFailedError, SimulationError, DatabaseUnavailableError) as error:
         logger.error("%s", error)
         return 1

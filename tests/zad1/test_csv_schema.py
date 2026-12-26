@@ -123,6 +123,13 @@ def test_ambiguous_relations(tmp_path, files, message):
         read_tables(tmp_path)
 
 
+def test_foreign_key_type_must_match_primary_key(tmp_path):
+    # Jedno 013 zamiast 13 zmienia całą kolumnę w tekst.
+    write(tmp_path, a="a_id,b_id\n1,013\n", b="b_id\n13\n")
+    with pytest.raises(CsvSchemaError, match=r"^a\.csv: kolumna b_id .* TEXT, a klucz w b\.csv jako BIGINT"):
+        read_tables(tmp_path)
+
+
 def test_text_primary_key_has_no_identity(tmp_path):
     write(tmp_path, items="item_id,size\nA1,5\nA2,\n")
     statement = create_table_statement(read_table(tmp_path / "items.csv")).as_string()

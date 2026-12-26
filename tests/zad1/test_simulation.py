@@ -104,6 +104,22 @@ def test_new_order_has_current_utc_time(connection):
     assert abs(datetime.now(UTC) - timestamp) < timedelta(minutes=1)
 
 
+def test_only_the_picked_row_is_locked(connection, empty_database):
+    class PicksLast(Random):
+        def randrange(self, count):
+            return count - 1
+
+    query = "SELECT part_id FROM parts"
+    connection.execute("SET lock_timeout = '1s'")
+    with psycopg.connect(empty_database) as other:
+        other.execute("SELECT 1 FROM parts WHERE part_id < 100 FOR UPDATE")
+        assert simulation.pick_row(connection, PicksLast(), query) == (100,)
+    with psycopg.connect(empty_database) as other, connection.transaction(force_rollback=True):
+        simulation.pick_row(connection, PicksLast(), query)
+        with pytest.raises(psycopg.errors.LockNotAvailable):
+            other.execute("SELECT 1 FROM parts WHERE part_id = 100 FOR UPDATE NOWAIT")
+
+
 def test_order_never_exceeds_stock(connection):
     connection.execute("UPDATE parts SET stock_quantity = CASE WHEN part_id <= 5 THEN 1 ELSE 0 END")
     rng = Random(1)

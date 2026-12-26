@@ -9,6 +9,8 @@ from typing import LiteralString
 
 import psycopg
 
+from simulator.csv_schema import CsvSchemaError, SqlType, Table
+
 NEXT_STATUS = {"new": "paid", "paid": "shipped", "shipped": "delivered"}
 CANCELLABLE = ["new", "paid"]  # wysłanego towaru nie da się już zatrzymać
 
@@ -20,8 +22,43 @@ MAX_PRICE_CHANGE_PERMILLE = 50
 CENT = Decimal("0.01")
 
 
+# Rozpoznany typ zależy od wartości w pliku, np. same pełne kwoty dałyby BIGINT i utratę groszy.
+REQUIRED_COLUMNS = {
+    "customers": {"customer_id": SqlType.BIGINT, "customer_type": SqlType.TEXT},
+    "parts": {"part_id": SqlType.BIGINT, "price": SqlType.NUMERIC, "stock_quantity": SqlType.BIGINT},
+    "orders": {
+        "order_id": SqlType.BIGINT,
+        "customer_id": SqlType.BIGINT,
+        "part_id": SqlType.BIGINT,
+        "quantity": SqlType.BIGINT,
+        "unit_price": SqlType.NUMERIC,
+        "status": SqlType.TEXT,
+        "order_timestamp": SqlType.TIMESTAMPTZ,
+    },
+}
+
+
 class SimulationError(RuntimeError):
     """Stan bazy, w którym nie da się wykonać żadnego zdarzenia."""
+
+
+def check_tables(tables: list[Table]) -> None:
+    """Sprawdza przed importem, czy na tych tabelach da się prowadzić symulację."""
+    columns = {table.name: {column.name: column for column in table.columns} for table in tables}
+    for table, required in REQUIRED_COLUMNS.items():
+        if table not in columns:
+            raise CsvSchemaError(f"brak pliku {table}.csv")
+        for name, sql_type in required.items():
+            column = columns[table].get(name)
+            if column is None:
+                raise CsvSchemaError(f"{table}.csv: brak kolumny {name}")
+            if column.sql_type is not sql_type:
+                raise CsvSchemaError(
+                    f"{table}.csv: kolumna {name} została rozpoznana jako {column.sql_type.value}, "
+                    f"a symulacja wymaga {sql_type.value}. Sprawdź, czy wszystkie wartości mają właściwy format"
+                )
+            if column.nullable:
+                raise CsvSchemaError(f"{table}.csv: kolumna {name} ma puste wartości")
 
 
 def pick_row(connection: psycopg.Connection, rng: Random, query: LiteralString, params: tuple = ()) -> tuple | None:
@@ -32,8 +69,12 @@ def pick_row(connection: psycopg.Connection, rng: Random, query: LiteralString, 
     count = connection.execute(f"SELECT count(*) FROM ({query}) AS candidates", params).fetchone()[0]
     if count == 0:
         return None
+    row = connection.execute(f"{query} ORDER BY 1 LIMIT 1 OFFSET %s", [*params, rng.randrange(count)]).fetchone()
+    if row is None:
+        return None
+    # Osobne zapytanie, bo OFFSET z FOR UPDATE zablokowałby też wszystkie pominięte wiersze.
     return connection.execute(
-        f"{query} ORDER BY 1 LIMIT 1 OFFSET %s FOR UPDATE", [*params, rng.randrange(count)]
+        f"SELECT * FROM ({query}) AS candidates (key) WHERE key = %s FOR UPDATE", [*params, row[0]]
     ).fetchone()
 
 

@@ -146,14 +146,22 @@ def read_table(path: Path) -> Table:
 def link_tables(tables: list[Table]) -> list[Table]:
     """Dodaje klucze obce i ustawia tabele tak, żeby wskazywana powstała przed wskazującą."""
     owners: dict[str, str] = {}
+    key_types: dict[str, SqlType] = {}
     for table in tables:
         key = table.primary_key.name
         if key in owners:
             raise CsvSchemaError(f"tabele {owners[key]} i {table.name} mają ten sam klucz główny {key}")
         owners[key] = table.name
+        key_types[key] = table.primary_key.sql_type
 
     linked = {}
     for table in tables:
+        for column in table.columns[1:]:
+            if (expected := key_types.get(column.name, column.sql_type)) is not column.sql_type:
+                raise CsvSchemaError(
+                    f"{table.name}.csv: kolumna {column.name} została rozpoznana jako {column.sql_type.value}, "
+                    f"a klucz w {owners[column.name]}.csv jako {expected.value}"
+                )
         foreign_keys = {c.name: owners[c.name] for c in table.columns[1:] if c.name in owners}
         linked[table.name] = Table(table.name, table.columns, table.rows, foreign_keys)
     try:

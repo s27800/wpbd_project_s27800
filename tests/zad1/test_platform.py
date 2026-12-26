@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import time
 
 import psycopg
@@ -23,11 +24,12 @@ def test_tables_are_filled(connection):
 
 
 def test_new_orders_keep_coming(connection):
+    # Średnio co piąte zdarzenie to nowe zamówienie, więc 45 zdarzeń to bezpieczny zapas.
+    limit = 45 * float(os.environ.get("SIMULATION_INTERVAL_SECONDS") or 2)
     query = "SELECT max(order_id) FROM orders"
-    first, deadline = connection.execute(query).fetchone(), time.monotonic() + 90
+    first, deadline = connection.execute(query).fetchone(), time.monotonic() + limit
     while connection.execute(query).fetchone() <= first:
-        # Nowe zamówienie pojawia się średnio co 9 sekund, więc 90 sekund to bezpieczny zapas.
-        assert time.monotonic() < deadline, "przez 90 s nie przybyło zamówień, sprawdź: docker compose logs simulator"
+        assert time.monotonic() < deadline, f"przez {limit:.0f} s nie przybyło zamówień"
         time.sleep(0.5)
 
 

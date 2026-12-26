@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import uuid
+
 import psycopg
 import pytest
 
@@ -36,7 +38,8 @@ def test_server_settings(connection, setting, expected):
 
 def test_logical_replication_slot_can_be_created(connection):
     # pgoutput to wtyczka, której użyje Debezium. Slot tymczasowy znika po rozłączeniu.
+    name = f"test_{uuid.uuid4().hex}"
     slot = connection.execute(
-        "SELECT slot_name FROM pg_create_logical_replication_slot('integration_test', 'pgoutput', true)"
+        "SELECT slot_name FROM pg_create_logical_replication_slot(%s, 'pgoutput', true)", [name]
     ).fetchone()
-    assert slot == ("integration_test",)
+    assert slot == (name,)

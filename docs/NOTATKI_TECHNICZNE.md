@@ -9,8 +9,11 @@ Sprawdzona jest dotąd tylko część o PostgreSQL. Pozostałe ustawienia **nie 
 - Parametry serwera: `wal_level=logical`, `max_wal_senders=10`, `max_replication_slots=10`, podane w `command` kontenera.
 - Healthcheck: `pg_isready -h 127.0.0.1 -U <użytkownik> -d <baza>`. Przy pierwszym starcie obraz uruchamia na chwilę tymczasowy serwer dostępny tylko przez gniazdo uniksowe. Bez `-h` healthcheck uznałby go za gotową bazę.
 - Dane: `/var/lib/postgresql/data` na wolumenie.
-- Przydatne w tabelach: `created_at` i `updated_at` typu `TIMESTAMPTZ`; `updated_at` może aktualizować wyzwalacz `BEFORE UPDATE`.
+- Kolumny tabel wynikają z plików CSV. Symulator porównuje je przy starcie, więc kolumna dopisana ręcznie w bazie (np. `updated_at`) zatrzyma go z błędem. Nową kolumnę trzeba dodać do CSV.
 - Każda tabela potrzebuje klucza głównego. Debezium robi z niego klucz wiadomości, a przy usunięciu domyślnie przekazuje w `before` tylko ten klucz. Pełny poprzedni wiersz daje `ALTER TABLE ... REPLICA IDENTITY FULL`.
+- Do rozstrzygnięcia w planie zadania 2:
+  - Czy ustawić `REPLICA IDENTITY FULL`. Bez tego pozostałe kolumny `before` przy usunięciu mogą dostać wartości zastępcze (`0`, pusty tekst), co trzeba sprawdzić na działającym konektorze. Polecenie musi być osobne i powtarzalne, bo symulator pomija istniejące tabele.
+  - Czy ustawić `max_slot_wal_keep_size`. Domyślnie nie ma limitu, więc zatrzymany konektor pozwoli dziennikowi WAL rosnąć aż do zapełnienia dysku.
 
 ## Kafka Connect i Debezium (zadanie 2)
 

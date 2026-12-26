@@ -24,6 +24,13 @@ def test_valid_config():
     assert config.interval_seconds == 0.5
 
 
+def test_waiting_for_database_is_limited():
+    dsn = conninfo_to_dict(load_config(ENV).dsn)
+    assert "lock_timeout=5s" in dsn["options"]
+    assert "statement_timeout=30s" in dsn["options"]
+    assert dsn["connect_timeout"] == "5"
+
+
 def test_password_is_not_printed():
     assert "tajne" not in repr(load_config(ENV))
 
