@@ -57,13 +57,14 @@ Kroki wykonujemy po kolei. Po każdym: testy, przegląd użytkownika i osobny co
 
 | Zdarzenie | Udział | Działanie | Operacja CDC |
 |---|---|---|---|
-| Nowe zamówienie | 45% | dodaje zamówienie i zmniejsza stan magazynowy | `c`, `u` |
-| Zmiana statusu | 35% | `new` → `paid` → `shipped` → `delivered` | `u` |
-| Anulowanie | 7% | tylko `new` lub `paid`; oddaje towar do magazynu | `u` |
+| Nowe zamówienie | 22% | dodaje zamówienie i zmniejsza stan magazynowy | `c`, `u` |
+| Zmiana statusu | 60% | `new` → `paid` → `shipped` → `delivered` | `u` |
+| Anulowanie | 5% | tylko `new` lub `paid`; oddaje towar do magazynu | `u` |
 | Zmiana ceny części | 5% | do 5% w górę lub w dół; stare zamówienia zachowują swoją cenę | `u` |
 | Dostawa | 5% | uzupełnia części o niskim stanie | `u` |
 | Usunięcie zamówienia | 3% | tylko anulowane | `d` |
 
+- Zamówienie wymaga trzech zmian statusu. Przy pierwotnych proporcjach (45%, 35%, 7%) próba pokazała stały przyrost niezrealizowanych zamówień, dlatego użytkownik zatwierdził zmianę 2026-12-26.
 - Stan magazynowy nigdy nie spada poniżej zera. Gdy zdarzenie jest niemożliwe (np. brak anulowanych zamówień), symulator wykonuje inne.
 - Losowość pochodzi z przekazanego generatora, więc testy są powtarzalne.
 
